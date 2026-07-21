@@ -1,0 +1,12 @@
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/bin/Debug/net8.0/NurseryLink.Domain.deps.json
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/bin/Debug/net8.0/NurseryLink.Domain.dll
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/bin/Debug/net8.0/NurseryLink.Domain.pdb
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.AssemblyInfoInputs.cache
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.AssemblyInfo.cs
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.csproj.CoreCompileInputs.cache
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.dll
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/refint/NurseryLink.Domain.dll
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.pdb
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/ref/NurseryLink.Domain.dll
+/Users/rania/Desktop/NurseryLink/NurseryLink/NurseryLink.Domain/obj/Debug/net8.0/NurseryLink.Domain.csproj.AssemblyReference.cache

@@ -1,0 +1,6 @@
+@NurseryLink.API_HostAddress = http://localhost:5274
+
+GET {{NurseryLink.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
