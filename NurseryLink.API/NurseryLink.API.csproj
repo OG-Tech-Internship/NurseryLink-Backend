@@ -17,7 +17,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\NurseryLink.Application \NurseryLink.Application.csproj" />
+      <ProjectReference Include="..\NurseryLink.Application\NurseryLink.Application.csproj" />
       <ProjectReference Include="..\NurseryLink.Infrastructure\NurseryLink.Infrastructure.csproj" />
     </ItemGroup>
 
