@@ -4,7 +4,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NurseryLink.API", "NurseryL
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NurseryLink.Domain", "NurseryLink.Domain\NurseryLink.Domain.csproj", "{AC8860C1-448B-41AD-AC67-44EA56B8A34E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NurseryLink.Application", "NurseryLink.Application \NurseryLink.Application.csproj", "{F5B58241-F61B-4153-A5FE-13DD4E2AEA13}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NurseryLink.Application", "NurseryLink.Application\NurseryLink.Application.csproj", "{F5B58241-F61B-4153-A5FE-13DD4E2AEA13}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NurseryLink.Infrastructure", "NurseryLink.Infrastructure\NurseryLink.Infrastructure.csproj", "{5540D886-334E-46C2-BEB5-49B4A8E47606}"
 EndProject
