@@ -18,7 +18,7 @@ public class TokenService : ITokenService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public Task<(string Token, DateTime ExpiresAt)> GenerateTokenAsync(Account account)
+    public Task<(string Token, DateTime ExpiresAt)> GenerateTokenAsync(Account account, IList<string> roles)
     {
         var claims = new List<Claim>
         {
@@ -28,6 +28,11 @@ public class TokenService : ITokenService
             new(ClaimTypes.NameIdentifier, account.Id.ToString()),
             new Claim("Name", account.Name)
         };
+
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

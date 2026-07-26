@@ -82,7 +82,8 @@ public class AuthService : IAuthService
 
         await _context.SaveChangesAsync(); 
 
-        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account);
+        var roles = await _userManager.GetRolesAsync(account);
+        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles);
 
         return new AuthResponseDto
         {
@@ -108,7 +109,8 @@ public class AuthService : IAuthService
             return new AuthResponseDto { IsSuccess = false, Message = "invalid password" };
         }
 
-        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account);
+        var roles = await _userManager.GetRolesAsync(account);
+        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles);
 
         return new AuthResponseDto
         {

@@ -14,7 +14,33 @@ var builder = WebApplication.CreateBuilder(args);
 // Controllers + Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Enter: Bearer YOUR_TOKEN"
+    });
+
+    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // DbContext
 builder.Services.AddDbContext<NurseryLinkDbContext>(options =>
@@ -75,13 +101,55 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
-    string[] roles = { "Admin", "Teacher", "Parent" };
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Account>>();
+    var context = scope.ServiceProvider.GetRequiredService<NurseryLinkDbContext>();
+    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
+    // 1. Seed Roles
+    string[] roles = { "Admin", "Teacher", "Parent" };
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
             await roleManager.CreateAsync(new IdentityRole<int>(role));
+        }
+    }
+
+    // 2. Seed Admin 
+    var adminExists = await context.Admins.AnyAsync();
+
+    if (!adminExists)
+    {
+        var adminSettings = config.GetSection("DefaultAdmin");
+        var adminUserName = adminSettings["UserName"]!;
+
+        var existingAccount = await userManager.FindByNameAsync(adminUserName);
+
+        if (existingAccount == null)
+        {
+            var adminAccount = new Account
+            {
+                Name = adminSettings["Name"]!,
+                UserName = adminUserName,
+                Email = adminSettings["Email"]!,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var result = await userManager.CreateAsync(adminAccount, adminSettings["Password"]!);
+
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(adminAccount, "Admin");
+
+                context.Admins.Add(new Admin
+                {
+                    AccountId = adminAccount.Id,
+                    CreatedByAdminId = null
+                });
+
+                await context.SaveChangesAsync();
+            }
         }
     }
 }
