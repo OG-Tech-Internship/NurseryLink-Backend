@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NurseryLink.Application.Interfaces;
+using NurseryLink.Application.Interfaces.Activity;
 using NurseryLink.Application.Settings;
 using NurseryLink.Domain.Entities;
 using NurseryLink.Infrastructure.Data;
@@ -83,6 +84,7 @@ builder.Services.AddAuthentication(options =>
 // Dependency Injection - Services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IMealLogService, MealLogService>();
 
 var app = builder.Build();
 
