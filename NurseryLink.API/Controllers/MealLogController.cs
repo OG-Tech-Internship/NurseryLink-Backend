@@ -44,7 +44,7 @@ public class MealLogsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMealLogs(int studentId, [FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
-        var (isSuccess, message, data) = await _mealLogService.GetForStudentAsync(
+        var (isSuccess, message, data) = await _mealLogService.GetByStudentIdAsync(
             studentId, CurrentAccountId, CurrentRoles, from, to);
 
         if (!isSuccess)

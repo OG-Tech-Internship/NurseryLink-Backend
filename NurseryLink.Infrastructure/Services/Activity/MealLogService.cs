@@ -74,7 +74,7 @@ public class MealLogService : IMealLogService
         return (true, "Meal logged successfully", responseDto);
     }
 
-    public async Task<(bool IsSuccess, string Message, List<MealLogResponseDto>? Data)> GetForStudentAsync(
+    public async Task<(bool IsSuccess, string Message, List<MealLogResponseDto>? Data)> GetByStudentIdAsync(
         int studentId, int currentAccountId, IList<string> currentRoles, DateTime? from, DateTime? to)
     {
         var student = await _context.Students

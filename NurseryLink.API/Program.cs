@@ -85,6 +85,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMealLogService, MealLogService>();
+builder.Services.AddScoped<ITemperatureCheckService, TemperatureCheckService>();
 
 var app = builder.Build();
 
