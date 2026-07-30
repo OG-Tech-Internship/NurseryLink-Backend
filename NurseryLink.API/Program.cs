@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NurseryLink.Application.Interfaces;
 using NurseryLink.Application.Interfaces.Activity;
+using NurseryLink.Application.Interfaces.Dashboard;
 using NurseryLink.Application.Settings;
 using NurseryLink.Domain.Entities;
 using NurseryLink.Infrastructure.Data;
@@ -88,6 +89,7 @@ builder.Services.AddScoped<IMealLogService, MealLogService>();
 builder.Services.AddScoped<ITemperatureCheckService, TemperatureCheckService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationInboxService, NotificationInboxService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 var app = builder.Build();
 
