@@ -87,6 +87,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMealLogService, MealLogService>();
 builder.Services.AddScoped<ITemperatureCheckService, TemperatureCheckService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<INotificationInboxService, NotificationInboxService>();
 
 var app = builder.Build();
 
