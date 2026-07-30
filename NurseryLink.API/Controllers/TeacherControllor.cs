@@ -2,12 +2,14 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NurseryLink.Application.Interfaces.Teacher;
+using NurseryLink.Domain.Constants;
 
 namespace NurseryLink.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PrivilegeNames.ManageTeachers)]
     public class TeacherControllor : ControllerBase
     {
         private readonly ITeacherService _teacherService;    

@@ -1,12 +1,16 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NurseryLink.Application.DTOs.Classes;
 using NurseryLink.Application.Interfaces.Classes;
+using NurseryLink.Domain.Constants;
 
 namespace NurseryLink.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PrivilegeNames.ManageStudents)]
     public class ClassController : ControllerBase
     {
         private readonly IClassService _classService;

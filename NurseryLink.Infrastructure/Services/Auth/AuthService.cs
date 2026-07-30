@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using NurseryLink.Application.DTOs.Auth;
 using NurseryLink.Application.Interfaces;
+using NurseryLink.Domain.Constants;
 using NurseryLink.Domain.Entities;
 using NurseryLink.Infrastructure.Data;
 
@@ -28,7 +30,13 @@ public class AuthService : IAuthService
         _context = context; 
     }
 
-    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
+    private static readonly Dictionary<string, string> RequiredPrivilegeByRole = new()
+    {
+        ["Teacher"] = PrivilegeNames.ManageTeachers,
+        ["Parent"] = PrivilegeNames.ManageParents
+    };
+
+    public async Task<AuthResponseDto> RegisterAsync(int creatorAccountId, RegisterDto dto)
     {
         var existingUser = await _userManager.FindByNameAsync(dto.UserName);
         if (existingUser != null)
@@ -53,6 +61,23 @@ public class AuthService : IAuthService
                 IsSuccess = false,
                 Message = $"Invalid role: '{dto.Role}' does not exist. Valid roles are: Teacher, Parent"
             };
+        }
+
+        if (RequiredPrivilegeByRole.TryGetValue(dto.Role, out var requiredPrivilege))
+        {
+            var creatorPrivileges = await _context.AccountPrivileges
+                .Where(ap => ap.AccountId == creatorAccountId)
+                .Select(ap => ap.Privilege.Name)
+                .ToListAsync();
+
+            if (!creatorPrivileges.Contains(requiredPrivilege))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = $"You do not have permission to manage {dto.Role} accounts"
+                };
+            }
         }
 
         var account = new Account
@@ -85,10 +110,10 @@ public class AuthService : IAuthService
                 break;
         }
 
-        await _context.SaveChangesAsync(); 
+        await _context.SaveChangesAsync();
 
         var roles = await _userManager.GetRolesAsync(account);
-        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles);
+        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles, Array.Empty<string>());
 
         return new AuthResponseDto
         {
@@ -115,7 +140,11 @@ public class AuthService : IAuthService
         }
 
         var roles = await _userManager.GetRolesAsync(account);
-        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles);
+        var privileges = await _context.AccountPrivileges
+            .Where(ap => ap.AccountId == account.Id)
+            .Select(ap => ap.Privilege.Name)
+            .ToListAsync();
+        var (token, expiresAt) = await _tokenService.GenerateTokenAsync(account, roles, privileges);
 
         return new AuthResponseDto
         {

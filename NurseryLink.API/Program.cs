@@ -85,6 +85,15 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
+// Privilege-based authorization policies (one per Admin privilege)
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var privilege in PrivilegeNames.All)
+    {
+        options.AddPolicy(privilege, policy => policy.RequireClaim(PrivilegeNames.ClaimType, privilege));
+    }
+});
+
 // Dependency Injection - Services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NurseryLink.Application.DTOs.Auth;
@@ -20,7 +21,9 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)
     {
-        var result = await _authService.RegisterAsync(dto);
+        var creatorAccountId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var result = await _authService.RegisterAsync(creatorAccountId, dto);
         return result.IsSuccess ? Ok(result) : BadRequest(result);
     }
 

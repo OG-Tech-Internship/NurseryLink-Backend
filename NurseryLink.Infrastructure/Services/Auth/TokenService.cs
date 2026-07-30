@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using NurseryLink.Application.Interfaces;
 using NurseryLink.Application.Settings;
+using NurseryLink.Domain.Constants;
 using NurseryLink.Domain.Entities;
 
 namespace NurseryLink.Infrastructure.Services;
@@ -18,7 +19,7 @@ public class TokenService : ITokenService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public Task<(string Token, DateTime ExpiresAt)> GenerateTokenAsync(Account account, IList<string> roles)
+    public Task<(string Token, DateTime ExpiresAt)> GenerateTokenAsync(Account account, IList<string> roles, IList<string> privileges)
     {
         var claims = new List<Claim>
         {
@@ -32,6 +33,11 @@ public class TokenService : ITokenService
         foreach (var role in roles)
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        foreach (var privilege in privileges)
+        {
+            claims.Add(new Claim(PrivilegeNames.ClaimType, privilege));
         }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));

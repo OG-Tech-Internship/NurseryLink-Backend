@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NurseryLink.Application.DTOs.Admin;
 using NurseryLink.Application.Interfaces.Admin;
+using NurseryLink.Domain.Constants;
 
 namespace NurseryLink.API.Controllers
 {
@@ -19,6 +20,7 @@ namespace NurseryLink.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = PrivilegeNames.ManageAdmins)]
         public async Task<IActionResult> GetAllAdmins()
         {
             return Ok(await _adminService.GetAllAdminsAsync());
@@ -31,6 +33,7 @@ namespace NurseryLink.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = PrivilegeNames.ManageAdmins)]
         public async Task<IActionResult> Create(CreateAdminDto dto)
         {
             var creatorAccountId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

@@ -16,4 +16,6 @@ public static class PrivilegeNames
         ViewReports,
         ManageAdmins
     };
+
+    public const string ClaimType = "privilege";
 }
