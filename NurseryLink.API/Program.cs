@@ -6,10 +6,13 @@ using Microsoft.IdentityModel.Tokens;
 using NurseryLink.Application.Interfaces;
 using NurseryLink.Application.Interfaces.Activity;
 using NurseryLink.Application.Interfaces.Dashboard;
+using NurseryLink.Application.Interfaces.Admin;
 using NurseryLink.Application.Settings;
+using NurseryLink.Domain.Constants;
 using NurseryLink.Domain.Entities;
 using NurseryLink.Infrastructure.Data;
 using NurseryLink.Infrastructure.Services;
+using NurseryLink.Infrastructure.Services.Admin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +93,7 @@ builder.Services.AddScoped<ITemperatureCheckService, TemperatureCheckService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationInboxService, NotificationInboxService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 
@@ -119,8 +123,18 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    // 2. Seed Admin 
+    // 2. Seed Privileges
+    var existingPrivilegeNames = await context.Privileges.Select(p => p.Name).ToListAsync();
+    foreach (var privilegeName in PrivilegeNames.All.Except(existingPrivilegeNames))
+    {
+        context.Privileges.Add(new Privilege { Name = privilegeName });
+    }
+    await context.SaveChangesAsync();
+
+    // 3. Seed Admin
     var adminExists = await context.Admins.AnyAsync();
+
+    Account? defaultAdminAccount = null;
 
     if (!adminExists)
     {
@@ -153,8 +167,40 @@ using (var scope = app.Services.CreateScope())
                 });
 
                 await context.SaveChangesAsync();
+
+                defaultAdminAccount = adminAccount;
             }
         }
+    }
+
+    // 4. The default Admin account always holds every privilege
+    defaultAdminAccount ??= await context.Admins
+        .Where(a => a.CreatedByAdminId == null)
+        .OrderBy(a => a.AdminId)
+        .Select(a => a.Account)
+        .FirstOrDefaultAsync();
+
+    if (defaultAdminAccount != null)
+    {
+        var heldPrivilegeIds = await context.AccountPrivileges
+            .Where(ap => ap.AccountId == defaultAdminAccount.Id)
+            .Select(ap => ap.PrivilegeId)
+            .ToListAsync();
+
+        var missingPrivileges = await context.Privileges
+            .Where(p => !heldPrivilegeIds.Contains(p.PrivilegeId))
+            .ToListAsync();
+
+        foreach (var privilege in missingPrivileges)
+        {
+            context.AccountPrivileges.Add(new AccountPrivilege
+            {
+                AccountId = defaultAdminAccount.Id,
+                PrivilegeId = privilege.PrivilegeId
+            });
+        }
+
+        await context.SaveChangesAsync();
     }
 }
 

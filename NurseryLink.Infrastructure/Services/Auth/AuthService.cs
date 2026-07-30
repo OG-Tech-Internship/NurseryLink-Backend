@@ -36,13 +36,22 @@ public class AuthService : IAuthService
             return new AuthResponseDto { IsSuccess = false, Message = "User_name already exists" };
         }
 
+        if (dto.Role == "Admin")
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "Admin accounts must be created via POST /api/admin so privileges can be assigned"
+            };
+        }
+
         var roleExists = await _roleManager.RoleExistsAsync(dto.Role);
         if (!roleExists)
         {
             return new AuthResponseDto
             {
                 IsSuccess = false,
-                Message = $"Invalid role: '{dto.Role}' does not exist. Valid roles are: Admin, Teacher, Parent"
+                Message = $"Invalid role: '{dto.Role}' does not exist. Valid roles are: Teacher, Parent"
             };
         }
 
@@ -67,10 +76,6 @@ public class AuthService : IAuthService
 
         switch (dto.Role)
         {
-            case "Admin":
-                _context.Admins.Add(new Admin { AccountId = account.Id });
-                break;
-
             case "Teacher":
                 _context.Teachers.Add(new Teacher { AccountId = account.Id });
                 break;
