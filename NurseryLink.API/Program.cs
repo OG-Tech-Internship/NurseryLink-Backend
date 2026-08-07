@@ -7,14 +7,31 @@ using NurseryLink.Application.Interfaces;
 using NurseryLink.Application.Interfaces.Activity;
 using NurseryLink.Application.Interfaces.Dashboard;
 using NurseryLink.Application.Interfaces.Admin;
+using NurseryLink.Application.Interfaces.Teacher;
+using NurseryLink.Application.Interfaces.Student;
+using NurseryLink.Application.Interfaces.Classes;
 using NurseryLink.Application.Settings;
 using NurseryLink.Domain.Constants;
 using NurseryLink.Domain.Entities;
 using NurseryLink.Infrastructure.Data;
 using NurseryLink.Infrastructure.Services;
 using NurseryLink.Infrastructure.Services.Admin;
+using NurseryLink.Infrastructure.Services.Students;
+using NurseryLink.Infrastructure.Services.Classes;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// CORS - allow the React frontend (dev server) to call the API
+const string FrontendCorsPolicy = "FrontendCorsPolicy";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(FrontendCorsPolicy, policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 // Controllers + Swagger
 builder.Services.AddControllers();
@@ -103,6 +120,9 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationInboxService, NotificationInboxService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<ITeacherService, TeacherService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<IClassService, ClassService>();
 
 var app = builder.Build();
 
@@ -110,7 +130,8 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
-app.UseAuthentication(); 
+app.UseCors(FrontendCorsPolicy);
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

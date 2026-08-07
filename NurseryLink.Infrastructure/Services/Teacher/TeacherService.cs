@@ -13,7 +13,7 @@ using NurseryLink.Infrastructure.Data;
 namespace NurseryLink.Infrastructure.Services
 {
    
-    internal class TeacherService: ITeacherService
+    public class TeacherService: ITeacherService
     {
         private readonly NurseryLinkDbContext _context;
         private readonly UserManager<Account> _userManager;

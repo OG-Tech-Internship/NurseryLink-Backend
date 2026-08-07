@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NurseryLink.Application.Interfaces.Teacher;
@@ -10,10 +10,10 @@ namespace NurseryLink.API.Controllers
     [ApiController]
     [Authorize(Roles = "Admin")]
     [Authorize(Policy = PrivilegeNames.ManageTeachers)]
-    public class TeacherControllor : ControllerBase
+    public class TeacherController : ControllerBase
     {
-        private readonly ITeacherService _teacherService;    
-        public TeacherControllor(ITeacherService teacherService)
+        private readonly ITeacherService _teacherService;
+        public TeacherController(ITeacherService teacherService)
         {
             _teacherService = teacherService;
         }
@@ -30,7 +30,7 @@ namespace NurseryLink.API.Controllers
             var result = await _teacherService.DeActivateAsync(id);
 
             return result.Succeeded ? Ok(result.Data) : BadRequest(new {Error = result.Errors});
-            
+
         }
     }
 }
